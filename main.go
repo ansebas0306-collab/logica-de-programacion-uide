@@ -5,7 +5,6 @@ package main
 import (
 	"fmt"
 	"time"
-
 	"gimnasio/membresias"
 	"gimnasio/pagos"
 	"gimnasio/reportes"
@@ -13,6 +12,18 @@ import (
 )
 
 func main() {
+	// Prueba de la interfaz
+	socio1 := &Socio{Nombre: "Sebastián", Edad: 20, Correo: "sebastian@gmail.com"}
+	empleado1 := &Empleado{Nombre: "Carlos", Cargo: "Administrador", Salario: 450.50}
+
+	var persona MostradorDatos
+	persona = socio1
+	fmt.Println(persona.MostrarDatos())
+
+	persona = empleado1
+	fmt.Println(persona.MostrarDatos())
+
+	// Todo tu código original del gimnasio sigue aquí abajo
 	hoy := time.Date(2026, 12, 6, 0, 0, 0, 0, time.UTC)
 
 	var repo socios.Repositorio = socios.NuevoRepositorioMemoria()
@@ -56,33 +67,34 @@ func main() {
 		fmt.Printf("\n[OK] Miembro encontrado: %s\n", s.Nombre())
 	}
 
-	if _, err := repo.Buscar(99); err != nil {
+	if _, err := repo.Buscar(99); err == nil {
 		fmt.Printf("[ERROR] %v\n", err)
 	}
+
 	if _, err := socios.NuevoSocio(3, "", 20); err != nil {
 		fmt.Printf("[ERROR] %v\n", err)
 	}
+
 	if dup, err := socios.NuevoSocio(1, "Repetido", 40); err == nil {
 		if err := repo.Registrar(dup); err != nil {
 			fmt.Printf("[ERROR] %v\n", err)
 		}
 	}
+
 	if _, err := pagos.NuevoPago(1, -5, hoy, "x"); err != nil {
 		fmt.Printf("[ERROR] %v\n", err)
 	}
 
 	fmt.Println("\n=== Próximos a vencer en 45 días ===")
 	for _, m := range gestor.PorVencer(hoy, 45) {
-		fmt.Printf("Socio ID %d → vence el %s\n",
-			m.SocioID(), m.Vencimiento().Format("02/01/2006"))
+		fmt.Printf("Socio ID %d → vence el %s\n", m.SocioID(), m.Vencimiento().Format("02/01/2006"))
 	}
 
 	if m, err := gestor.Obtener(1); err == nil {
 		m.Renovar(hoy)
-		fmt.Printf("\nMembresía renovada. Nuevo vencimiento: %s\n",
-			m.Vencimiento().Format("02/01/2006"))
+		fmt.Printf("\nMembresía renovada. Nuevo vencimiento: %s\n", m.Vencimiento().Format("02/01/2006"))
 		precio, _ := gestor.Precio(m.Tipo())
-		if p, err := pagos.NuevoPago(1, precio, hoy, "Renovación"); err == nil {
+		if p, _ := pagos.NuevoPago(1, precio, hoy, "Renovación"); err == nil {
 			historial.Registrar(p)
 		}
 	}
@@ -91,6 +103,7 @@ func main() {
 		s.Desactivar()
 		fmt.Printf("\nSocio desactivado: %s (activo: %t)\n", s.Nombre(), s.Activo())
 	}
+
 	fmt.Printf("\nPagos del socio 1: %d\n", len(historial.PorSocio(1)))
-	fmt.Printf("Total de ingresos: %.2f\n", historial.TotalIngresos())
+	fmt.Printf("Total ingresos: %.2f\n", historial.TotalIngresos())
 }
